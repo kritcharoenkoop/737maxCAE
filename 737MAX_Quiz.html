@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boeing 737 MAX Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e8e8e6;min-height:100vh;padding:1rem}
+#app{max-width:720px;margin:0 auto;padding:1rem 0}
+h1{font-size:18px;font-weight:500;color:#e8e8e6;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}
+h1 span{font-size:12px;background:#1e3a5f;color:#7ab8f5;padding:3px 10px;border-radius:20px;font-weight:400}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+select{flex:1;min-width:180px;font-size:14px;padding:9px 12px;border-radius:8px;border:1px solid #2e2e2e;background:#1a1a1f;color:#e8e8e6;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.scores{display:flex;gap:8px}
+.badge{font-size:13px;font-weight:500;padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.badge-r{background:#0d2e1a;color:#4caf7d;border:1px solid #1a4d2e}
+.badge-w{background:#2e0d0d;color:#e06060;border:1px solid #4d1a1a}
+.prog{font-size:13px;color:#666;margin-bottom:1rem}
+.q-card{background:#1a1a1f;border:1px solid #2a2a32;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.q-cat{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem}
+.q-num{font-size:12px;color:#444;margin-bottom:.5rem}
+.q-text{font-size:15px;color:#ddd;line-height:1.7;margin-bottom:1.25rem}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice-btn{width:100%;text-align:left;padding:11px 16px;border-radius:8px;border:1px solid #2a2a32;background:#111116;color:#ccc;font-size:14px;cursor:pointer;transition:all .15s;line-height:1.5;font-family:inherit}
+.choice-btn:hover:not(:disabled){background:#1e1e26;border-color:#3a3a48;color:#fff}
+.choice-btn.correct{background:#0d2e1a!important;border-color:#1a5c36!important;color:#4caf7d!important}
+.choice-btn.wrong{background:#2e0d0d!important;border-color:#5c1a1a!important;color:#e06060!important}
+.choice-btn:disabled{cursor:default}
+.explain{margin-top:1rem;padding:.85rem 1rem;background:#111116;border-left:3px solid #2a5ca8;border-radius:0 8px 8px 0;font-size:13px;color:#aaa;line-height:1.6}
+.explain strong{color:#7ab8f5}
+.explain.ok{border-left-color:#1a5c36}
+.explain.fail{border-left-color:#5c1a1a}
+.btn-row{display:flex;gap:8px;margin-top:.75rem;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}
+.btn-next{font-size:14px;padding:9px 22px;border-radius:8px;border:1px solid #2a5ca8;background:#0d1e3a;color:#7ab8f5;transition:all .15s}
+.btn-next:hover{background:#1e3a5f;border-color:#4a8ad8}
+.btn-shuffle{font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #2a2a32;background:transparent;color:#666;transition:all .15s}
+.btn-shuffle:hover{color:#aaa;border-color:#3a3a48}
+.summary{text-align:center;padding:3rem 1rem}
+.big-score{font-size:56px;font-weight:300;color:#7ab8f5;margin-bottom:.25rem}
+.summary h2{font-size:20px;font-weight:400;color:#ddd;margin-bottom:.5rem}
+.summary p{color:#666;font-size:14px;margin-bottom:2rem}
+.btn-restart{font-size:14px;padding:10px 28px;border-radius:8px;border:1px solid #2a5ca8;background:#0d1e3a;color:#7ab8f5;transition:all .15s}
+.btn-restart:hover{background:#1e3a5f}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Boeing 737 MAX Quiz <span>TVJ Ground Study</span></h1>
+  <div class="header">
+    <select id="catSel" onchange="loadCat()" style="flex:2;min-width:180px"></select>
+    <select id="limitSel" onchange="loadCat()" style="flex:0 0 110px;min-width:90px">
+      <option value="0">ทั้งหมด</option>
+      <option value="20">20 ข้อ</option>
+      <option value="50">50 ข้อ</option>
+      <option value="100" selected>100 ข้อ</option>
+    </select>
+    <div class="scores">
+      <span class="badge badge-r">✓ <span id="rights">0</span></span>
+      <span class="badge badge-w">✗ <span id="wrongs">0</span></span>
+    </div>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div id="qarea"></div>
+</div>
+<script>
+const ALL = {
+"Air Systems":[
+{q:"After experiencing a dual pack failure and descending to 10,000 feet, which of the following will help to increase flight deck ventilation?",choices:["Opening the Outflow Valves","Switching to manual pressurization","Turning off the recirculation fans","Selecting HIGH pack flow"],ans:0},
+{q:"Pressurization begins on the ground with higher power settings by modulating the ____________ toward(s) the ______ position.",choices:["outflow valve; closed","pack valve; open","isolation valve; AUTO","bleed valve; open"],ans:0},
+{q:"Bleed air is obtained from the ___ & ___ stages of the compressor section of the engine.",choices:["4th; 10th","1st; 5th","6th; 12th","2nd; 8th"],ans:0},
+{q:"A BLEED light is due to:",choices:["An engine bleed air overpressure","A pack trip-off","A wing body overheat","An isolation valve failure"],ans:0},
+{q:"When engine bleed air temperature or pressure exceeds a predetermined limit, sensors illuminate the respective ______ light and the associated engine bleed air valve is closed automatically.",choices:["BLEED","PACK","OVHT","CONFIG"],ans:0},
+{q:"Pressurization and ventilation are primarily controlled by the ______ and the overboard exhaust valve.",choices:["Outflow Valve","Pack valve","Isolation valve","Bleed valve"],ans:0},
+{q:"Selecting the Pressurization Mode selector to ALTN will illuminate the ______ light.",choices:["green ALTN","amber ALTN","OFF SCHED DESCENT","PACK"],ans:0},
+{q:"What light will be illuminated if a descent is started before the aircraft reaches the planned cruising altitude set in the Flight Altitude indicator?",choices:["OFF SCHED DESCENT","CABIN ALTITUDE","BLEED","ALTN"],ans:0},
+{q:"What is cabin air outflow controlled by?",choices:["the outflow valve and the overboard exhaust valve","the pack valves only","the isolation valve","the recirculation fans"],ans:0},
+{q:"The ______ switch opens and closes the pressure regulating and shutoff valve.",choices:["BLEED","PACK","ISOLATION","TRIP RESET"],ans:0},
+{q:"The flow of bleed air through each air conditioning pack is controlled by the respective pack valve. It is pneumatically actuated and electrically controlled by the ___.",choices:["IASC","EEC","ECU","Flight Management Computer"],ans:0},
+{q:"With a cabin depressurization, the first step is to:",choices:["Don the oxygen masks and set the regulators to 100%","Begin emergency descent","Notify ATC","Open the outflow valve fully"],ans:0},
+{q:"Air for the flight deck is routed directly from the:",choices:["left pack","right pack","both packs equally","APU bleed"],ans:0},
+{q:"Pressure Relief Valves consist of:",choices:["Two Positive and one Negative Pressure Relief Valves","One Positive and two Negative","Three Positive","Two Positive and two Negative"],ans:0},
+{q:"What light will be illuminated if there is a cabin altitude exceedance?",choices:["CABIN ALTITUDE","OFF SCHED DESCENT","PACK","BLEED"],ans:0},
+{q:"The ______ light illuminates if both controllers for one pack fail.",choices:["PACK","BLEED","OVHT","CONFIG"],ans:0},
+{q:"Illumination of the amber _______ light indicates the pack has tripped off, or both primary and standby pack controls have failed, or the Flow Control Valve has failed to open when commanded on, or an incorrect pack switch configuration after takeoff.",choices:["PACK","BLEED","OVHT","CONFIG"],ans:0},
+{q:"A BLEED light can indicate:",choices:["An incorrect bleed configuration after takeoff or go-around","Only an overpressure","Only a duct leak","An APU fault"],ans:0},
+{q:"With the isolation valve switch in AUTO, both engine bleed air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is _____.",choices:["closed","open","in transit","commanded open"],ans:0},
+{q:"MAN control has been used during cruise. The outflow valve is moved to full OPEN:",choices:["On touchdown","At top of descent","When passing 10,000 ft","At gate arrival"],ans:0},
+{q:"A single pack in _______ flow will maintain pressurization and acceptable temperatures throughout the aircraft's operating envelope.",choices:["HIGH","LOW","NORMAL","AUTO"],ans:0},
+{q:"In AUTO or ALTN modes, both flight and destination altitudes should be entered ______________.",choices:["Before the flight","After takeoff","At cruise altitude","During descent"],ans:0},
+{q:"Pushing the ____________ switch will extinguish the BLEED light if the bleed system has recovered from a fault or if the bleed air temperature has cooled below limits.",choices:["TRIP RESET","BLEED","ISOLATION","PACK"],ans:0},
+{q:"What causes a wing-body overheat condition?",choices:["a bleed duct leak","a pack trip-off","an outflow valve failure","low bleed pressure"],ans:0},
+{q:"The _______ light by the EQUIP COOLING switch illuminates for a failure of the associated fan and resulting low air flow.",choices:["OFF","FAULT","INOP","LOW FLOW"],ans:0},
+{q:"A bleed air duct leak is indicated when either __________ light illuminates.",choices:["WING BODY OVERHEAT","BLEED","PACK","CONFIG"],ans:0},
+],
+"Aircraft General":[
+{q:"The flight crew oxygen system uses pressure-breathing masks. Pressure breathing occurs above __________ feet.",choices:["27,000","25,000","30,000","22,000"],ans:0},
+{q:"If the emergency access code to the flight deck door is entered and the pilot takes no action __________.",choices:["The door unlocks after expiration of the time delay","The door remains locked permanently","An alarm sounds continuously","The door opens immediately"],ans:0},
+{q:"The maximum takeoff and landing altitude is ______ feet.",choices:["8,400","10,000","6,000","9,000"],ans:0},
+{q:"The maximum allowable on-the-ground altitude display difference for RVSM operations (between Captain and F/O) if taking off from an airport with a field elevation between Sea Level to 5,000 feet is __________ feet.",choices:["50 ft","75 ft","30 ft","100 ft"],ans:0},
+{q:"The flight deck chime and illumination of the __________________ light alerts the crew that the Emergency Access code has been entered.",choices:["AUTO UNLK","DOOR","LOCK FAIL","ENTRY"],ans:0},
+{q:"The lower cargo compartments:",choices:["Are pressurized","Are unpressurized","Are partially pressurized","Are temperature controlled only"],ans:0},
+{q:"The maximum runway slope is +/- __________ %.",choices:["2","3","1","5"],ans:0},
+{q:"Once passenger oxygen is activated, oxygen flows for approximately ______ minutes and cannot be shutoff.",choices:["12","15","20","22"],ans:0},
+{q:"The minimum width of pavement for a 180° turn is ______ feet.",choices:["80","100","60","120"],ans:0},
+{q:"Where is the panel that shows the quantity of water in the potable water tank?",choices:["Aft flight attendant station","Forward overhead panel","Forward flight attendant station","Main equipment center"],ans:0},
+{q:"How is the flow of oxygen initiated to the passenger masks?",choices:["By pulling any mask in the unit down","By pressing the O2 overhead switch","Automatically at cabin altitude 14,000 ft","By crew selector switch"],ans:0},
+{q:"Illumination of the amber LOCK FAIL light indicates _______________.",choices:["the door lock has failed, or the Access System switch is in the OFF position","a door is open","an overpressure on the door","a normal locked condition"],ans:0},
+{q:"How is oxygen supplied to the flight crew oxygen system?",choices:["By a single cylinder","By chemical generators","By dual cylinders","By the bleed air system"],ans:0},
+],
+"Anti-Ice & Rain":[
+{q:"Steady illumination of the wing anti-ice ______ indicates that the valve is not in the commanded position.",choices:["L or R VALVE","COWL light","BLEED light","OVHT light"],ans:0},
+{q:"One of the conditions for icing is:",choices:["OAT 10°C or below","OAT 0°C or below","TAT -10°C or below","Visible moisture present only"],ans:0},
+{q:"The COWL VALVE OPEN illuminates bright blue to indicate:",choices:["The valve is in transit","The valve is fully open","Anti-ice is active","A valve disagreement"],ans:0},
+{q:"Do not use either Engine or Wing Anti-ice when the temperature (OAT on the ground or TAT when airborne) is __________.",choices:["above 10°C","above 0°C","above -10°C","above 5°C"],ans:0},
+{q:"The wing anti-ice L/R light indicates:",choices:["The wing anti-ice valve is not in the commanded position","Wing icing is severe","Anti-ice is fully active","A valve has failed closed"],ans:0},
+{q:"The No. ______ windows are provided with conditioned air for de-fogging.",choices:["1","2","3","All"],ans:0},
+{q:"Which flight deck windows are NOT electrically heated?",choices:["L3 and R3","L1 and R1","L2 and R2","All windows are heated"],ans:0},
+{q:"Window heat must be ON at least ________ before takeoff.",choices:["10 minutes","5 minutes","15 minutes","2 minutes"],ans:0},
+{q:"Temperature controllers maintain window heat on windows ________ at the correct temperature to ensure maximum strength of the windows in the event of bird impact.",choices:["L1, R1, L2, and R2","L1, R1 only","All windows","L3, R3 only"],ans:0},
+{q:"The window OVERHEAT light illuminated indicates:",choices:["The window is overheated","Window heat has failed","Window heat is normal","Anti-ice is active"],ans:0},
+{q:"Illumination of a Probe Heat light indicates:",choices:["Icing must be avoided","Probe heat has failed","Probe heat is active","Normal probe heat operation"],ans:0},
+{q:"Placing the WINDOW HEAT Test Switch to OVHT ______.",choices:["simulates an overheat condition","tests all windows simultaneously","resets the window heat","extinguishes overheat lights"],ans:0},
+{q:"The wing anti-ice system does NOT include the _______ or the _______.",choices:["leading edge flaps; outboard leading edge slats","inboard slats; ailerons","engine cowls; outboard flaps","spoilers; elevators"],ans:0},
+{q:"A WING ANTI-ICE switch and associated lights, control and indicate the flow of bleed air to the _______________.",choices:["three inboard leading-edge slats","all leading edge slats","the engine cowls","the wing leading edge flaps"],ans:0},
+{q:"A steady bright blue COWL VALVE light indicates:",choices:["A valve disagreement","The valve is open","The valve is in transit","Anti-ice is active"],ans:0},
+{q:"On the ground, with the WING ANTI-ICE switch ON, a thrust setting above the takeoff warning setting will:",choices:["cause the valves to automatically close","cause a BLEED light","have no effect","shut down anti-ice completely"],ans:0},
+{q:"Engine Anti-Ice switches control the flow of bleed air to:",choices:["The engine cowls","The wing slats","Both cowls and slats","The engine inlet and nacelle"],ans:0},
+{q:"During takeoff, if the WING ANTI-ICE switch is left on, what will happen at liftoff?",choices:["The WING ANTI-ICE switch trips OFF","It stays ON normally","A warning horn sounds","Bleed air is reduced"],ans:0},
+{q:"Where may the engine anti-ice be operated?",choices:["On the ground or in flight","In flight only","On the ground only","Only when icing is detected"],ans:0},
+],
+"Autoflight":[
+{q:"If windshear is encountered during a Flight Director takeoff or go-around, the Flight Director pitch command bar provides commands to maintain the target speed until vertical speed decreases to approximately ______ fpm.",choices:["600","1,000","800","500"],ans:0},
+{q:"Windshear is encountered on takeoff. The initial Flight Director pitch command is:",choices:["Target Speed","15° nose up","Maximum pitch","10° nose up"],ans:0},
+{q:"The Autopilot Flight Director System (AFDS) is a dual system consisting of _____ individual flight control computers (FCCs) and a single mode control panel.",choices:["two","three","one","four"],ans:0},
+{q:"Minimum speed is based on angle of attack and is approximately _______ for the current flap configuration.",choices:["1.3 Vs","1.2 Vs","1.4 Vs","1.5 Vs"],ans:0},
+{q:"Engagement of Glideslope capture automatically engages the Autothrottle in the ________ mode.",choices:["MCP SPD","VNAV SPD","THR HLD","ARM"],ans:0},
+{q:"The overspeed limiting symbol in the MCP IAS/MACH display is:",choices:["A flashing '8'","A flashing 'A'","A red arrow","A flashing 'O'"],ans:0},
+{q:"All AFDS modes can be disengaged by:",choices:["Disengaging the Autopilot and turning the Flight Directors off","Pressing the A/T disconnect button only","Moving thrust levers to idle","Pulling the FCC circuit breakers"],ans:0},
+{q:"The master FCC is determined as follows: with neither Autopilot engaged in CMD, the FCC __________________ is the master.",choices:["for the first Flight Director turned on","on the Captain's side","on the F/O's side","with the lowest serial number"],ans:0},
+{q:"If not in a VNAV mode, engagement of ALT ACQ or ALT HOLD automatically engages the Autothrottle in the ________ mode.",choices:["MCP SPD","VNAV SPD","THR HLD","ARM"],ans:0},
+{q:"What does CWS P in the autopilot status display of the AFDS indicate?",choices:["pitch mode engaged in CWS","roll mode in CWS","autopilot is off","command mode engaged"],ans:0},
+{q:"How is the master FCC indicated?",choices:["by illumination of the respective master (MA) F/D indicator light","by a green light on the MCP","by the CDU display","by the FMA indication"],ans:0},
+{q:"For a dual Autopilot approach, the second Autopilot must be engaged in CMD prior to ______ feet RA.",choices:["800","1,000","500","1,200"],ans:0},
+{q:"RETARD on the FMA is followed by:",choices:["ARM","THR HLD","MCP SPD","IDLE"],ans:0},
+{q:"The FMA indication ________ indicates the thrust lever Autothrottle servos are inhibited. The pilot can set the thrust levers manually.",choices:["THR HLD","ARM","RETARD","MCP SPD"],ans:0},
+{q:"Two Autopilots can be engaged at one time for:",choices:["Approach Mode","Cruise only","Takeoff only","Go-around only"],ans:0},
+{q:"When FAC is armed, the AFDS is armed to capture the _______ final approach course.",choices:["IAN","ILS","LOC","VOR"],ans:0},
+{q:"__________ displays when no Autothrottle mode is engaged.",choices:["ARM","MCP SPD","THR HLD","RETARD"],ans:0},
+{q:"From left to right, the flight mode annunciations are as follows: __________",choices:["autothrottle, roll, pitch","roll, pitch, autothrottle","pitch, roll, autothrottle","autothrottle, pitch, roll"],ans:0},
+{q:"During takeoff, prior to 60 KIAS, the pitch command is ___________.",choices:["10° nose down","15° nose up","5° nose up","Target speed"],ans:0},
+{q:"If an engine failure occurs during takeoff, the pitch command target speed is ________, if airspeed is below V2.",choices:["V2","V1","Vr","1.3 Vs"],ans:0},
+{q:"The LOC capture point is variable and depends on _______ and _________.",choices:["Intercept angle and Rate of Closure","Speed and altitude","Heading and distance","Bank angle and groundspeed"],ans:0},
+{q:"You see a flashing 'A' in the MCP window. This represents:",choices:["Underspeed limiting symbol","Overspeed limiting symbol","Autothrottle armed","Altitude alert"],ans:0},
+{q:"In __________, the airplane is turning to, or is on the heading selected in the MCP Heading Display.",choices:["HDG SEL","LNAV","TRK SEL","HDG HOLD"],ans:0},
+{q:"Engaged or Captured modes are shown at the top of the flight mode annunciation boxes in __________.",choices:["large green letters","smaller white letters","amber letters","blue letters"],ans:0},
+{q:"On takeoff, at 60 knots, the Flight Director pitch commands:",choices:["15° nose up","10° nose down","10° nose up","Target speed"],ans:0},
+{q:"The A/T ARM switch is magnetically held at ARM and releases to OFF _________________.",choices:["when the Autothrottle becomes disengaged","after landing only","when gear is selected UP","at 400 ft RA"],ans:0},
+{q:"Illumination of both F/D MA lights indicates:",choices:["Independent Flight Director operation","Both autopilots are engaged","Master FCC failure","Normal dual FD operation"],ans:0},
+{q:"Armed Modes are shown at the bottom of the flight mode annunciation boxes in __________.",choices:["smaller white letters","large green letters","amber letters","blue letters"],ans:0},
+{q:"The two flight control computers are identified as ____ and ______.",choices:["A; B","1; 2","L; R","M; S"],ans:0},
+],
+"Communications":[
+{q:"The _____________ system is an addressable digital data link system which permits exchange of data and messages between an airplane and a ground-based operation center utilizing an onboard VHF communication system.",choices:["BROADBAND","ACARS","SELCAL","VHF DATA"],ans:0},
+{q:"On the Audio Control Panel, the R on the Filter Switch is for _______.",choices:["receiving both NAV and ADF station identifier range (code) audio","receiving NAV voice audio only","receiving ADF voice audio only","receiving both NAV and ADF voice and range audio"],ans:0},
+{q:"PANEL FAIL displayed in the frequency indicator on the Radio Tuning Panel indicates __________.",choices:["The radio tuning panel has failed","A radio has failed","An incorrect frequency is set","HF interference"],ans:0},
+{q:"If the Audio Control Panel (ACP) is operating in the degraded mode, the Captain uses radio ______ for transmission and reception, while the First Officer uses radio ______.",choices:["VHF-1; VHF-2","VHF-2; VHF-1","VHF-1; VHF-3","VHF-3; VHF-1"],ans:0},
+{q:"If ACARS power is lost:",choices:["The ACARS automatically reverts to VOX MODE. The DATA MODE is inoperative","ACARS shuts down completely","The system switches to HF automatically","No effect on ACARS operation"],ans:0},
+{q:"The Transfer switch:",choices:["Interchanges the ACTIVE and STANDBY frequencies","Transfers radio control to the other pilot","Switches from VHF to HF","Transfers ATC audio"],ans:0},
+{q:"Pushing the Push-To-Talk Switch on the Audio Control Panel (ACP) to INT keys the oxygen mask or boom microphone for ____________ and bypasses the transmitter selector.",choices:["transmission over the flight interphone","transmission over VHF-1","PA announcement","transmission over HF"],ans:0},
+{q:"The __________________ provides intercommunication between the flight deck, flight attendants and ground personnel.",choices:["service interphone system","PA system","ACARS","Passenger Calling System"],ans:0},
+{q:"What switch can be pressed to improve the reception of weak VHF signals?",choices:["Communication (VHF) Test (TEST) Switch","Squelch switch","Filter switch","Boost switch"],ans:0},
+{q:"In order to use the INT function on the control wheel PTT switch to speak to the other flight crew member:",choices:["No additional action is required","Press the INT switch on the ACP first","Ensure ACP is in normal mode","Select INT on the ACP"],ans:0},
+{q:"An Offside Tuning Light is illuminated, it indicates:",choices:["the radio normally associated with this panel is being tuned by another RTP","a radio has failed","an incorrect frequency is set","HF interference"],ans:0},
+{q:"A radio may be transmitting continuously without crew input. This indicates a __________.",choices:["stuck microphone switch","radio failure","squelch failure","ACARS fault"],ans:0},
+{q:"On the Audio Control Panel, the B on the Filter Switch is for _______.",choices:["receiving both NAV and ADF voice and range audio","receiving NAV voice audio only","receiving ADF range audio only","receiving both NAV and ADF range code audio"],ans:0},
+{q:"If suspecting a stuck mic situation __________.",choices:["A continuous transmission from the panel with the stuck switch will be heard","Select another VHF radio","Cycle the PTT switch","Reset the ACP"],ans:0},
+{q:"Pushing the __________ switch sounds a two-tone chime in the passenger cabin and illuminates both __________ master call lights.",choices:["Attendant Call; pink","Passenger Call; amber","PA; white","Call; blue"],ans:0},
+{q:"On the Audio Control Panel, the V on the Filter Switch is for __________.",choices:["receiving NAV and ADF voice audio","receiving both NAV and ADF voice and range audio","receiving ADF range audio only","voice and data combined"],ans:0},
+{q:"The antenna for the HF radio is located in the __________.",choices:["vertical stabilizer","fuselage crown","nose radome","wing root"],ans:0},
+{q:"If the Radio Transmit Continuous (Stuck Microphone Switch):",choices:["A radio transmits continuously without crew input","The radio fails","The PTT switch is jammed","ACARS activates automatically"],ans:0},
+{q:"When a flight attendant is calling the flight deck:",choices:["A single tone chime sounds","A triple chime sounds","The CALL light flashes only","An aural alert sounds"],ans:0},
+{q:"When tuning VHF 1 the new frequency is displayed:",choices:["In the STANDBY window","In the ACTIVE window","On both windows simultaneously","On the CDU"],ans:0},
+],
+"Electrical":[
+{q:"If all engine- or APU-driven AC power is lost, the Standby System provides _______ AC and _____ DC power to essential systems.",choices:["115V; 24V","28V; 115V","115V; 28V","24V; 28V"],ans:0},
+{q:"Illumination of the TRANSFER BUS OFF light indicates:",choices:["A transfer bus is not energized","A transfer bus has failed","Normal bus transfer","Generator failure"],ans:0},
+{q:"THE ELEC light illuminates on the ground only.",choices:["TRUE","FALSE"],ans:0},
+{q:"To extend the service life of the APU fuel control unit, position __________________.",choices:["an AC powered fuel pump ON","the APU bleed switch OFF","the APU GEN switch OFF","the battery switch OFF"],ans:0},
+{q:"After moving the APU switch to START, the APU GEN switches may be turned ON once:",choices:["The APU GEN OFF BUS light is illuminated","N1 reaches 95%","The APU door opens","Bleed air pressure is stable"],ans:0},
+{q:"The purpose of the __________ is to convert 24V DC battery power to 115V AC power to supply the AC Standby Bus when normal electrical power is lost.",choices:["Static Inverter","Transformer Rectifier","Battery Charger","Rectifier Unit"],ans:0},
+{q:"Illumination of the GRD POWER AVAIL light:",choices:["Indicates that external power is connected and that the power is of sufficient quality for use by the aircraft","Indicates ground power is in use","Indicates ground power has failed","Indicates external power is disconnected"],ans:0},
+{q:"When the source for one transfer bus fails or is disconnected __________________.",choices:["No action is required to transfer power to AC Transfer Bus 1","Manual switching is required","The generator automatically disconnects","The APU starts automatically"],ans:0},
+{q:"The _________ light illuminates on the ground only. It indicates there is a fault in the DC power system or the standby power system.",choices:["ELEC","DRIVE","GEN OFF BUS","TRANSFER BUS OFF"],ans:0},
+{q:"A DRIVE light illumination indicates:",choices:["A generator drive malfunction","Low hydraulic pressure","Drive disconnect initiated","Generator overload"],ans:0},
+{q:"The ground crew is alerted to the fact that external power is no longer being used by:",choices:["Status lights next to the external power receptacle","An aural warning","The GRD POWER AVAIL light extinguishing","A chime in the cabin"],ans:0},
+{q:"115V power is converted to _____ DC by the TRUs.",choices:["28V","24V","12V","115V"],ans:0},
+{q:"When fully charged, the batteries have the capacity to provide standby power for _____ minutes.",choices:["60","30","90","45"],ans:0},
+{q:"Two fully charged batteries will supply a minimum of __________ of standby power.",choices:["60 minutes","30 minutes","45 minutes","90 minutes"],ans:0},
+{q:"Following a generator failure and resulting load shedding, the APU has been started and is now powering the affected bus. The shed loads:",choices:["Are restored when the APU generator comes on line","Must be manually restored","Remain shed until landing","Are restored after 5 minutes"],ans:0},
+{q:"DC power comes from the __________________ and either a single battery or dual batteries.",choices:["Transformer Rectifiers","Static Inverter","Battery Charger","APU generator"],ans:0},
+{q:"When fully charged, the aircraft equipped with a single battery has the capacity to provide standby power for ______ minutes.",choices:["30","60","45","20"],ans:0},
+{q:"Illumination of a __________ light indicates the associated generator has been disconnected through the use of the generator drive DISCONNECT switch.",choices:["GEN OFF BUS","DRIVE","TRANSFER BUS OFF","ELEC"],ans:0},
+],
+"Engines & APU":[
+{q:"During a normal shutdown, the APU automatically shuts down _____ minute(s) after positioning the APU switch OFF.",choices:["1","2","3","5"],ans:0},
+{q:"During engine start, with the APU providing both electrical and bleed air supply, the _____ sheds electrical loads prior to reducing bleed demand.",choices:["ECU","EEC","IASC","FMC"],ans:0},
+{q:"What does a steady illuminated amber OIL FILTER BYPASS Alert light indicate?",choices:["There is an impending bypass of the oil filter","Oil filter has bypassed","Oil pressure is low","Oil temperature is high"],ans:0},
+{q:"Flight deck controls and indications for the APU are located on the _____________.",choices:["Forward Overhead Panel","Aft Overhead Panel","Center Pedestal","Glareshield"],ans:0},
+{q:"A red EGT Start Limit is displayed until the engine achieves stabilized idle at approximately:",choices:["66% N2","50% N2","80% N2","72% N2"],ans:0},
+{q:"During Bowed Rotor Motoring, MOTORING will be displayed on the _____ gauge between __________.",choices:["N2, 18% and 24% N2","N1, 10% and 15% N1","EGT, start and idle","N2, 20% and 30% N2"],ans:0},
+{q:"To extend the service life of the APU, operate the APU for ________ before using it as a bleed air source.",choices:["1 minute","2 minutes","30 seconds","3 minutes"],ans:0},
+{q:"Pushing the MFD Engine (ENG) switch __________.",choices:["displays secondary engine indications","displays primary engine indications","resets engine alerts","starts the engine display test"],ans:0},
+{q:"The EEC recognizes a wet start if there is no ignition rise for _____ seconds.",choices:["15","10","20","30"],ans:0},
+{q:"Fuel is heated from the __________________________.",choices:["main fuel/oil heat exchanger","APU bleed air","engine bleed air","electric heaters"],ans:0},
+{q:"What occurs if the APU has an overspeed?",choices:["An APU RPM limit exceedance causes automatic shutdown","The ECU reduces fuel flow","A FAULT light illuminates only","The crew must manually shut down"],ans:0},
+{q:"With the APU running, turning off the battery will:",choices:["cause the APU to shut down","have no effect on the APU","cause the APU to revert to battery power","illuminate the FAULT light"],ans:0},
+{q:"The __________ arm(s) one or both igniter plugs according to the position of the IGN selector switch.",choices:["Electronic Engine Controls (EECs)","ECU","IASC","FMC"],ans:0},
+{q:"The APU can carry an electrical load up to:",choices:["41,000 feet","35,000 feet","25,000 feet","FL280"],ans:0},
+{q:"If there is no EGT rise for ________ after the start lever is moved to IDLE, the EEC recognizes a wet start and shuts off fuel and ignition.",choices:["15 seconds","10 seconds","20 seconds","30 seconds"],ans:0},
+{q:"The APU GEN OFF BUS light will illuminate:",choices:["to indicate the APU is running and not powering a bus","when APU generator has failed","when APU is connected to AC bus","when APU speed is below limits"],ans:0},
+{q:"APU restarts may be attempted if the FAULT light extinguishes after ______ minutes.",choices:["5","10","3","15"],ans:0},
+{q:"The __________ switch is required to be ON for APU start.",choices:["BAT","APU GEN","BLEED","ISOLATION"],ans:0},
+{q:"For an in-flight windmill start, the ENGINE START switch is moved to:",choices:["FLT","GND","AUTO","CONT"],ans:0},
+{q:"The ________ light illuminates when the APU DOOR is not in the commanded position.",choices:["DOOR","FAULT","APU","INOP"],ans:0},
+{q:"The __________ consists of the High-pressure Compressor and High-pressure turbine.",choices:["N2 Rotor","N1 Rotor","Fan assembly","Low-pressure turbine"],ans:0},
+{q:"For APU start and operation, fuel is normally drawn from:",choices:["The left side of the fuel manifold provided the AC powered fuel pumps are operating","The center tank only","The right fuel tank","Either tank equally"],ans:0},
+{q:"During an aborted engine start procedure, if the ENGINE START switch has already released to OFF, wait until the N2 RPM has decreased below ______ and then select the GRD position.",choices:["20%","10%","15%","25%"],ans:0},
+{q:"The ENGINE CONTROL light:",choices:["Only operates on the ground with the engine operating","Illuminates in flight for engine faults","Operates on the ground or in flight","Only illuminates during engine start"],ans:0},
+{q:"You have aborted a Ground Start and moved the Start Lever to CUTOFF. The ENGINE START switch is still in GND. You:",choices:["Motor the engine for 60 seconds, then move the switch to OFF","Move the start switch to OFF immediately","Wait for N2 to reach zero, then restart","Select FLT position"],ans:0},
+{q:"When a condition requiring an aborted engine start occurs, __________________________.",choices:["Move the start lever to CUTOFF","Move the start switch to OFF","Select continuous ignition","Notify ATC"],ans:0},
+{q:"On the PFD/ND, low oil quantity is indicated __________.",choices:["in reversed video and LO (white)","by an amber LOW OIL light","by a red OIL light","by a flashing OIL indication"],ans:0},
+{q:"Each Engine is equipped with a __________ operated thrust reverser.",choices:["hydraulically","electrically","pneumatically","mechanically"],ans:0},
+{q:"The _________ consists of the Fan, Low-pressure Compressor and Low-pressure Turbine.",choices:["N1 Rotor","N2 Rotor","High-pressure spool","Fan assembly"],ans:0},
+{q:"The APU door light illuminated indicates:",choices:["APU door is not in the commanded position","APU has failed","APU is starting","Normal APU operation"],ans:0},
+{q:"APU speed is automatically controlled by:",choices:["the ECU through the electronic fuel control","the EEC","the IASC","the flight crew via the overhead panel"],ans:0},
+],
+"Fire Protection":[
+{q:"The override button for the fire switch is _______.",choices:["manually pushed","automatically released","electrically operated","pulled"],ans:0},
+{q:"Fire detection, with NO Extinguishing System, is provided for the __________.",choices:["main wheel wells","cargo compartments","lavatories","APU"],ans:0},
+{q:"Pushing a CARGO FIRE ARM switch:",choices:["Arms both extinguisher bottles","Discharges the first bottle","Arms only the forward bottle","Arms only the aft bottle"],ans:0},
+{q:"Which of the following areas have fire detection and extinguishing systems?",choices:["Engines, APU, Lavatories, Cargo Compartments","Main wheel wells only","All areas equally","Flight deck and cargo only"],ans:0},
+{q:"Pushing the FWD Cargo Fire ARM Switch _________.",choices:["arms the extinguisher bottles","discharges the first bottle","tests the fire detection system","arms only the FWD bottle"],ans:0},
+{q:"Fire detection and extinguishing is provided for the:",choices:["Engines","Main wheel wells","Lavatories only","APU only"],ans:0},
+{q:"An illuminated red WHEEL WELL Fire Warning Light indicates ________.",choices:["the temperature in the wheel well is sensed to reach a set limit","a fire has been confirmed","smoke has been detected","the wheel well door is open"],ans:0},
+{q:"Pushing the CARGO FIRE TEST switch:",choices:["Tests all the loops and bottle squibs for continuity","Discharges the test bottle","Arms the extinguisher","Tests only the smoke detectors"],ans:0},
+{q:"After the first bottle is discharged during a cargo fire, the second bottle will discharge _________ minutes later. The discharge is inhibited if the aircraft lands before the timer can activate the second bottle.",choices:["15","10","20","30"],ans:0},
+{q:"What is the flight deck indication when smoke is detected in the lavatory?",choices:["There is no flight deck indication","A SMOKE light illuminates","A chime sounds","The MASTER CAUTION illuminates"],ans:0},
+{q:"How are the engine fire warning switches unlocked automatically?",choices:["Illumination of an engine fire warning switch due to a fire signal","By pulling the fire handle","By pressing the RESET button","By the crew manually"],ans:0},
+{q:"Following a WHEEL WELL FIRE indication, if the gear absolutely has to be raised for aircraft performance, it must not be retracted until ________ minutes after the WHEEL WELL FIRE light has extinguished.",choices:["20","10","15","30"],ans:0},
+{q:"The OVHT DET switch is in NORMAL. Illumination of the FAULT light indicates:",choices:["Both loops for one engine have failed","One loop has failed","All loops have failed","A fire is detected"],ans:0},
+{q:"Illumination of the _____________ light indicates that the APU detector loop has failed.",choices:["APU DET INOP","APU FAULT","APU FIRE","DET FAIL"],ans:0},
+{q:"The _________________ powers the engine overheat and engine and APU/Fire Detection Systems.",choices:["Battery Bus","DC Bus 1","Transfer Bus","Hot Battery Bus"],ans:0},
+{q:"How do you manually override an engine fire switch?",choices:["The override button is pressed down, while simultaneously pulling up on the switch","Pull the switch straight up","Press the switch then rotate","The switch unlocks automatically"],ans:0},
+{q:"With an engine fire indication, the MASTER FIRE WARN light and bell are cancelled to:",choices:["Reset the Warning System","Confirm fire extinguishment","Silence only, not reset","Acknowledge the condition"],ans:0},
+{q:"When an engine overheat occurs, these are the indications: both MASTER CAUTION lights illuminate, the OVHT/DET System annunciator light illuminates and the related __________ light illuminates.",choices:["ENG OVERHEAT","ENG FIRE","OVHT DET","FIRE WARN"],ans:0},
+{q:"When the system is armed, pushing the CARGO FIRE DISCH switch:",choices:["Discharges the first bottle","Discharges both bottles","Arms the second bottle","Tests the system"],ans:0},
+{q:"The extinguisher nozzle tip in the lavatory area may be inspected to see whether a discharge has occurred. A(n) __________ color indicates the extinguisher has discharged.",choices:["aluminum","red","yellow","black"],ans:0},
+{q:"A fire switch is normally automatically unlocked ______________.",choices:["When it becomes illuminated due to a fire signal","After 30 seconds","By the crew manually","When the aircraft lands"],ans:0},
+{q:"For an engine overheat:",choices:["Close the affected thrust lever","Pull the fire switch immediately","Discharge the extinguisher","Declare emergency"],ans:0},
+{q:"The extinguisher nozzle tip may be inspected to see whether a discharge has occurred. __________ indicates the extinguisher has discharged.",choices:["An aluminum color","A red color","A yellow color","A black color"],ans:0},
+{q:"When an APU fire occurs:",choices:["The extinguisher will automatically discharge","Crew must manually discharge","APU shuts down only","Both bottles discharge simultaneously"],ans:0},
+],
+"Flight Controls":[
+{q:"When the FLAP lever is moved to the Flaps 1,2,5,10,15 or 25 position:",choices:["The slats extend to the extend position","The trailing edge flaps extend first","Both flaps and slats extend simultaneously","Only trailing edge flaps extend"],ans:0},
+{q:"At flaps 1, the Auto Slat system ____________ as the aircraft approaches the stall condition.",choices:["automatically moves the slats to FULL EXTEND","maintains slats in the extend position","retracts the slats","moves slats to mid position"],ans:0},
+{q:"With the loss of Hydraulic Systems A and B, rudder control is provided by:",choices:["The Standby Hydraulic System","Manual cables only","The yaw damper actuator","Hydraulic System B backup"],ans:0},
+{q:"________ flight spoilers are situated on the upper surface of the wings.",choices:["8","6","10","4"],ans:0},
+{q:"Flap extension above ______ feet should not be attempted in order to prevent excessive structural loads due to the increased Mach at higher altitudes.",choices:["20,000","25,000","15,000","30,000"],ans:0},
+{q:"If the ______ system is jammed, force applied to the First Officer's control wheel provides roll control from the spoilers.",choices:["Aileron","Elevator","Rudder","Stabilizer"],ans:0},
+{q:"Cables connect the Captain's control wheel to:",choices:["The aileron PCUs through the Aileron Feel and Centering Unit","The elevator PCUs directly","Both aileron and elevator PCUs","The rudder PCU"],ans:0},
+{q:"Stabilizer movement is powered ______.",choices:["Electrically","Hydraulically","By both electrical and hydraulic","By cables only"],ans:0},
+{q:"The Elevator Feel Computer bases the feel force to be generated on:",choices:["Elevator pitot system and stabilizer position","Airspeed and altitude","Control wheel position only","Hydraulic pressure"],ans:0},
+{q:"Either of the yaw dampers is capable of providing:",choices:["Turn coordination","Full rudder authority","Crosswind correction only","Engine-out compensation only"],ans:0},
+{q:"To extend the trailing edge flaps to Flaps 15 in the alternate mode:",choices:["The ALTERNATE FLAPS Position switch must be held in the DOWN position","Move the flap lever to 15","Select ALTN on the overhead panel","The switch must be toggled three times"],ans:0},
+{q:"The following flight controls may be operated by a backup cable system:",choices:["Ailerons and elevator","Rudder and elevator","Ailerons and rudder","Spoilers and ailerons"],ans:0},
+{q:"In the event of hydraulic system B failure, the trailing edge flaps ___________.",choices:["may be extended and retracted","may only be extended","remain in last position","automatically retract"],ans:0},
+{q:"The SPEEDBRAKES EXTENDED light indicates that the speedbrakes are extended beyond the ARMED position and one of the following:",choices:["The radio altitude is below 800 feet","Speedbrakes are armed","Thrust is at idle","Gear is extended"],ans:0},
+{q:"In flight, illumination of the SPEEDBRAKES EXTENDED light indicates that the speedbrakes are extended beyond the ARMED position and:",choices:["Radio altitude is below 800 feet","Thrust is at idle","Gear is down","Flaps are extended"],ans:0},
+{q:"On the ground, with the speedbrake lever DOWN, the SPEEDBRAKES EXTENDED light indicates:",choices:["the speedbrakes are extended","the speedbrakes are armed","a speedbrake fault","normal operation"],ans:0},
+{q:"When using the AILERON TRIM switches with the autopilot engaged:",choices:["The control wheel position will not change","The autopilot disconnects","The trim is applied normally","An alert sounds"],ans:0},
+{q:"The Mach trim system provides speed stability above Mach ___________.",choices:["0.615","0.750","0.500","0.820"],ans:0},
+{q:"Uncommanded motion occurs when no trailing edge flap position or autoslat command has been given and:",choices:["Two or more slats move on one wing","Any spoiler deploys","The stabilizer moves","Any flap moves"],ans:0},
+{q:"With the flaps extended, both manual and autopilot electric trim are in _______ mode.",choices:["High speed mode","Low speed mode","Normal mode","Auto mode"],ans:0},
+{q:"A skew condition occurs when symmetrical _______________ do not operate at the same rate.",choices:["Trailing Edge flaps","Leading edge slats","Spoilers","Ailerons"],ans:0},
+{q:"Placing the flap lever in the __ position operates the flap load relief system.",choices:["10, 15, 25, 30 or 40","1 or 5 only","40 only","25 or higher"],ans:0},
+{q:"The leading and trailing edge flaps and the leading edge slats are powered by __________.",choices:["Hydraulic System B","Hydraulic System A","Both A and B","Standby Hydraulic"],ans:0},
+{q:"In the event of hydraulic system B failure, the leading edge devices __________.",choices:["may only be extended","may be extended and retracted","remain in last position","automatically retract"],ans:0},
+{q:"Illumination of the Flight Control LOW PRESSURE light indicates ______________.",choices:["hydraulic system pressure to the ailerons, elevators and rudder is low","all hydraulic pressure is lost","standby hydraulic pressure is low","hydraulic fluid is low"],ans:0},
+{q:"The elevators are connected to each other by:",choices:["A torque tube","A push-pull rod","Cables","Individual hydraulic actuators"],ans:0},
+{q:"Concerning the Stabilizer Trim Inoperative condition:",choices:["Both main electric and autopilot stabilizer trim are inoperative","Only autopilot trim is inoperative","Only manual trim is inoperative","The stabilizer jams in last position"],ans:0},
+{q:"Any ______ trim applied when the autopilot is engaged can result in an out of trim condition and an abrupt _______ movement when the autopilot is disconnected.",choices:["aileron; rolling","elevator; pitching","rudder; yawing","stabilizer; pitching"],ans:0},
+],
+"Flight Instruments":[
+{q:"DISPLAYS CONTROL PANEL on one PFD indicates:",choices:["The corresponding side EFIS panel has failed","A PFD has failed","Display brightness failure","Normal crosscheck condition"],ans:0},
+{q:"The vertical speed indication displays __________ instantaneous vertical speed.",choices:["ADIRS","GPS","barometric","IRS-computed"],ans:0},
+{q:"MAP RANGE DISAGREE indicates the selected range on the ____________ is different than the ______________.",choices:["EFIS control panel; MAP display range","Captain's ND; F/O's ND","FMC; EFIS panel","MCP; ND"],ans:0},
+{q:"For a normal alignment on the ground, the IRS alignment begins:",choices:["When the ON DC light extinguishes and the ALIGN light illuminates","When the switch is moved from OFF to NAV","When the aircraft is stationary","After position is entered in the CDU"],ans:0},
+{q:"The ALT DISAGREE alert indicates the Captain's and F/O's altitude indications disagree by ______ for more than ______ continuous sec.",choices:["more than 200 ft; 5","more than 100 ft; 10","more than 300 ft; 3","more than 500 ft; 5"],ans:0},
+{q:"When MTRS is selected on the EFIS control panel:",choices:["The current altitude in meters is shown above the current altitude window","Altitude is displayed in feet only","The ND switches to metric mode","The FMC converts to metric"],ans:0},
+{q:"If the system detects an operational failure on an outboard DU:",choices:["The displays will automatically reconfigure","The crew must manually reconfigure","A DISPLAY FAIL light illuminates","The system reverts to ISFD only"],ans:0},
+{q:"On the EFIS control Panel, pushing the _____ button would allow for the display of all airports stored in the FMC database.",choices:["ARPT","STA","POS","TFC"],ans:0},
+{q:"On the EFIS control Panel, the Range Selector adjusts the display range in _________ for APP, VOR, MAP or PLN mode.",choices:["nautical miles","statute miles","kilometers","degrees"],ans:0},
+{q:"The DISPLAYS CONTROL PANEL annunciation indicates:",choices:["The EFIS control panel has failed","A display unit has failed","The DPC has failed","Normal display operation"],ans:0},
+{q:"In an AIRSPEED UNRELIABLE situation, the following is considered Reliable:",choices:["Attitude","Airspeed","Altitude","Mach"],ans:0},
+{q:"On the PFD, ____________ replace the appropriate display to indicate system failure.",choices:["failure flags","red X marks","amber caution flags","dashes"],ans:0},
+{q:"On the EFIS control Panel, pushing the ______ button would allow for the display of TCAS information.",choices:["TFC","WXR","STA","POS"],ans:0},
+{q:"Changes to the PLN mode display are made by using the:",choices:["CDU LEGS page","EFIS control panel","MCP heading selector","CDU RTE page"],ans:0},
+{q:"The EFIS MODE/NAV FREQ DISAGREE message is displayed if __________.",choices:["APP is selected with a VOR frequency tuned and if VOR is selected with an ILS frequency tuned","The NAV frequency is incorrect","The EFIS mode selector fails","The ILS is not tuned"],ans:0},
+{q:"On the ISFD, magnetic heading is provided by:",choices:["#1 ADIRU","#2 ADIRU","GPS","Standby compass"],ans:0},
+{q:"The altitude set in the MCP altitude window is displayed on the PFD Altitude Indicator as a selected altitude bug displayed __________.",choices:["above the altitude tape","below the altitude tape","inside the altitude tape","on the ND"],ans:0},
+{q:"The HDG flag displays when heading information has failed. Heading cannot be displayed.",choices:["TRUE","FALSE"],ans:0},
+{q:"The flight path vector is displayed on the PFD:",choices:["When the EFIS control panel FPV switch is selected ON","Always in flight","Only during approach","When the autopilot is engaged"],ans:0},
+{q:"On the EFIS control Panel, pushing the STA button would allow for the display of high altitude database navigation aids on map scales __________.",choices:["80, 160, 320, or 640","10, 20, 40","All scales","160 and above only"],ans:0},
+{q:"Each clock displays UTC time:",choices:["Automatically generated from the GPS","Set manually by crew","From the IRS","From FMC only"],ans:0},
+{q:"Automatic switching is provided to select which DPC drives all ____________ displays after a single DPC failure.",choices:["four","two","three","six"],ans:0},
+{q:"The WXR switch on the EFIS panel:",choices:["Energizes weather radar transmitter","Displays weather radar returns only","Tests the weather radar","Activates predictive windshear"],ans:0},
+{q:"On the EFIS control Panel, pushing the ______ button would allow for the display of IRS positions, GPS positions, and VOR bearing vectors extended from the nose of the aircraft symbol to the stations.",choices:["POS","STA","TFC","ARPT"],ans:0},
+{q:"The AOA DISAGREE alert indicates the left and right AOA values disagree by more than ______ for more than ______ continuous sec.",choices:["10 degrees, 10","5 degrees, 5","15 degrees, 10","10 degrees, 5"],ans:0},
+{q:"You are airborne and the ATT:RST message is displayed on the ISFD. You must:",choices:["Push and hold the attitude reset switch for at least 2 seconds","Press the reset button once","Select alternate attitude source","Refer to standby compass only"],ans:0},
+{q:"When MTRS is selected on the EFIS control panel, __________________ is displayed on the PFD.",choices:["the selected altitude in meters is displayed above the altitude tape, and the current altitude in meters is also shown above the altitude window","only the current altitude in meters","only the selected altitude in meters","the altitude in both feet and meters"],ans:0},
+{q:"The center part of the MINS Reference Selector is the momentary action RADIO MINS RST switch. When pushed:",choices:["it resets the alert minimums annunciation, and blanks the minimums display if an alert is not active","it sets new minimums","it tests the minimums system","it switches from BARO to RADIO mins"],ans:0},
+{q:"The current Mach number is digitally displayed below the airspeed tape:",choices:["When the current Mach number is 0.40 Mach or above","Always in flight","Only above FL250","When above 0.60 Mach"],ans:0},
+],
+"Flight Management":[
+{q:"Changes to the PLN mode display are made by using the:",choices:["CDU LEGS page","EFIS control panel","MCP heading selector","CDU RTE page"],ans:0},
+{q:"When armed before takeoff, LNAV activates at:",choices:["50 feet","100 feet","Rotation","400 feet"],ans:0},
+{q:"The RTE DATA page provides:",choices:["ETA for each waypoint","Fuel data for each waypoint","Wind data for each waypoint","Distance to each waypoint"],ans:0},
+{q:"After selecting TO/GA for a go-around, LNAV may be engaged:",choices:["Above 400 ft RA","At 50 feet","At gear retraction","Immediately"],ans:0},
+{q:"CLB-1 fixed derate provides a climb limit reduced by ______ %.",choices:["3","5","10","1"],ans:0},
+{q:"_____ shows the GPS currently in use by the FMC for position calculation.",choices:["NAV STATUS page 1/2","POS REF page 2/3","PROGRESS page","POS INIT page"],ans:0},
+{q:"For a normal alignment on the ground, the IRS alignment begins:",choices:["When the ON DC light extinguishes and the ALIGN light illuminates","When the switch is moved from OFF to NAV","When the aircraft is stationary","After position is entered in the CDU"],ans:0},
+{q:"If the entered latitude/longitude position does not pass the IRS internal comparison tests, the scratchpad message __________ is displayed.",choices:["ENTER IRS POSITION","POSITION ERROR","IRS FAIL","ALIGN ERROR"],ans:0},
+{q:"Required preflight data consists of:",choices:["Performance data and takeoff data","Navigation data and fuel data","Route data and weather data","Weight data and balance data"],ans:0},
+{q:"The Message _____________________ appears if a change is made to the runway, runway data, takeoff thrust selection or performance data after the V-speeds have been selected, or the entered V-speeds fail to meet the relative value check.",choices:["TAKEOFF SPEEDS DELETED","V-SPEEDS INVALID","PERF DATA ERROR","SPEEDS DELETED"],ans:0},
+{q:"With the FMC Source Select Switch in the ________ position, the ________ FMC is primary by default.",choices:["NORMAL; left","NORMAL; right","BOTH ON L; left","BOTH ON R; right"],ans:0},
+{q:"A(n) ______________ waypoint is not necessarily associated with a land reference; it reflects a time position, or altitude requirement.",choices:["Conditional","Fixed","Named","Database"],ans:0},
+{q:"During preflight operations, gross weight as displayed in the CDU __________.",choices:["Is automatically calculated and displayed after entry of the ZFW","Must be manually entered","Is calculated from fuel quantity only","Is provided by loadsheet entry"],ans:0},
+{q:"Areas of turbulence on the weather radar display are shown in __________.",choices:["MAGENTA","RED","YELLOW","CYAN"],ans:0},
+{q:"Modifications to an active route display as:",choices:["Dashed white lines","Solid white lines","Solid cyan lines","Dashed cyan lines"],ans:0},
+{q:"If the L FMC fails, the __________ page will appear on both CDUs.",choices:["MENU","PROGRESS","POS INIT","RTE"],ans:0},
+{q:"If GPS UPDATE is OFF, the FMC updates position to the takeoff runway threshold when __________.",choices:["A TO/GA switch is pushed","The aircraft reaches V1","The aircraft lifts off","The gear is retracted"],ans:0},
+{q:"Which of the following is correct for entry of a Mach number?",choices:["M0.812",".812","0.812","812"],ans:0},
+{q:"A Route Offset is accessed from the __________ page.",choices:["RTE","LEGS","PROGRESS","NAV STATUS"],ans:0},
+{q:"Backup power to the ______ IRS is automatically terminated if ___ power is not restored within 5 minutes.",choices:["right; AC","left; AC","right; DC","left; DC"],ans:0},
+{q:"The ______ key inserts a space in the CDU scratchpad.",choices:["SP","DEL","CLR","NEXT PAGE"],ans:0},
+{q:"Which of the following is NOT used for POS INIT page Inertial Position entry?",choices:["PRES POS","LAST POS","GATE position","Airport reference point"],ans:0},
+{q:"In MAP mode, the radar displays the least reflective surfaces in ______.",choices:["GREEN","CYAN","YELLOW","BLACK"],ans:0},
+{q:"If the R FMC fails, the FMC ________ light will illuminate.",choices:["MSG","ALERT","FAIL","EXEC"],ans:0},
+{q:"What is one proper entry format for 9993 ft? (Transition altitude 18,000 ft)",choices:["9993","FL099","099.93","9993F"],ans:0},
+{q:"Boxes in the CDU indicate that data input is __________.",choices:["Mandatory","Optional","Recommended","Calculated"],ans:0},
+{q:"With the ADF Mode selector Switch in ANT:",choices:["Audio reception is optimized","ADF bearing is displayed","The compass locator is tuned","ADF is deactivated"],ans:0},
+{q:"When the IRS mode selector is turned OFF, the IRS remains powered for approximately ______ seconds.",choices:["30","60","10","15"],ans:0},
+{q:"The B737 MAX has a ______ FMC installation?",choices:["dual","single","triple","quad"],ans:0},
+{q:"The CDU scratchpad message UNABLE NEXT ALTITUDE:",choices:["Displays when the climb speed profile causes an anticipated violation of a waypoint altitude constraint","Indicates an FMC failure","Means VNAV is unavailable","Indicates terrain conflict"],ans:0},
+{q:"When the electrical power to the FMC is interrupted for less than _________ seconds, LNAV and VNAV disengage, and all entered data is retained by the FMC and the FMC resumes normal operation when power is restored.",choices:["10","5","15","30"],ans:0},
+{q:"The ______ are the aircraft's sole source of attitude and heading information, except for the ISFD and standby magnetic compass.",choices:["IRSs","ADIRUs","GPS receivers","Flight computers"],ans:0},
+{q:"The VNAV descent path is based on:",choices:["Speedbrakes retracted","Speedbrakes deployed","Maximum drag","Engine idle only"],ans:0},
+{q:"Advisory Messages relate to ______ status.",choices:["FMC","Aircraft","Navigation","Fuel"],ans:0},
+{q:"________________ shows the left and right GPS position relative to the FMC position.",choices:["POS REF page 2/3","NAV STATUS page 1/2","PROGRESS page","POS INIT page"],ans:0},
+{q:"Pressing the ______ key on the CDU makes data modification(s) active, and extinguishes the light.",choices:["EXEC","ENTER","ACTIVATE","CONFIRM"],ans:0},
+{q:"The FMC contains databases for:",choices:["Performance and Navigation","Navigation only","Performance only","Weather and Navigation"],ans:0},
+{q:"After rotating the MSU switch from OFF to NAV, the IRS performs a short power test, during which the ______ light illuminates.",choices:["ON DC","ALIGN","IRS","NAV"],ans:0},
+{q:"If both FMCs fail:",choices:["The FMC alert light will illuminate","The CDU goes blank only","The aircraft reverts to manual flight only","Both CDUs show MENU page"],ans:0},
+{q:"In order to activate the Weather Radar for display:",choices:["Push the WXR switch on the EFIS Control Panel","Select WXR on the CDU","Push the WXR switch on the overhead panel","Select RADAR on the MCP"],ans:0},
+],
+"Fuel":[
+{q:"Fuel temperature should always be maintained at least ______ above the actual fuel freeze point, or ______, whichever is higher.",choices:["5°F/3°C; -45°F/-43°C","10°F; -50°F","3°C; -40°C","5°C; -50°C"],ans:0},
+{q:"An illuminated (amber) FUEL PUMP LOW PRESSURE light indicates __________.",choices:["fuel pump output pressure is low and the respective FUEL PUMP switch is ON","the pump has failed","the pump switch is OFF","center tank is empty"],ans:0},
+{q:"An illuminated __________ (blue) SPAR VALVE CLOSED light indicates the valve is closed.",choices:["dim","bright","flashing","steady"],ans:0},
+{q:"Center tank fuel pump switches must be positioned ON when center tank fuel quantity is __________.",choices:["greater than 1000 lbs","greater than 500 lbs","anytime fuel is present","above 2000 lbs"],ans:0},
+{q:"Suction feed occurs when:",choices:["Both main fuel pumps fail","Center tank pumps fail","Crossfeed valve is open","APU fuel pump fails"],ans:0},
+{q:"On some aircraft __________________ is delivered to the wing tanks to reduce flammability.",choices:["Nitrogen Enriched Air","Halon gas","Inert gas","Oxygen-depleted air"],ans:0},
+{q:"On the 737 MAX, the center tank pumps produce _______ pressure than the main tank pumps.",choices:["higher","lower","the same","variable"],ans:0},
+{q:"Fuel pump cooling is provided by:",choices:["Fuel passing through the pump","Air cooling","Oil cooling","Hydraulic fluid"],ans:0},
+{q:"The indicator panel for the nitrogen generation system is located:",choices:["In the right main wheel well","In the left main wheel well","On the forward overhead panel","In the main equipment center"],ans:0},
+{q:"With Crossfeed valve closed, APU fuel is supplied from:",choices:["Any pump in the No. 1 fuel tank or the left center pump","No. 2 tank only","Center tank only","Both wing tanks equally"],ans:0},
+{q:"The CROSSFEED selector controls a(n) ______ operated fuel crossfeed valve.",choices:["DC","AC","hydraulically","mechanically"],ans:0},
+{q:"If a main tank quantity is less than _________, the fuel LOW message appears on the associated indicator.",choices:["1,300 lb or 590 kg","2,000 lb","500 lb","1,000 lb"],ans:0},
+{q:"The fuel crossfeed valve is normally _________ .",choices:["closed","open","in AUTO","controlled by FMC"],ans:0},
+{q:"Which of the following will cause the CONFIG indication to disappear?",choices:["Both engines are shut down","Engines are at takeoff thrust","Gear is retracted","Flaps are retracted"],ans:0},
+],
+"Hydraulics":[
+{q:"The landing gear transfer unit operates when airborne, the No. 1 engine RPM drops below a limit value, the landing gear lever is in the UP position, and __________.",choices:["either main landing gear is not up and locked","the gear door is open","system A pressure is low","the gear lever is jammed"],ans:0},
+{q:"At altitude, hydraulic fluid foaming may be indicated by:",choices:["Pressure fluctuations and blinking of the related LOW PRESSURE lights","A steady LOW PRESSURE light","An OVERHEAT light","Hydraulic fluid loss"],ans:0},
+{q:"The purpose of the PTU is to supply the additional volume of hydraulic fluid needed to operate the autoslats or the leading edge flaps and slats at the normal rate when:",choices:["system B engine-driven hydraulic pump is inoperative","system A pump fails","both pumps fail","electrical pumps are off"],ans:0},
+{q:"An illuminated amber standby hydraulic LOW PRESSURE light indicates __________.",choices:["the standby hydraulic pump output pressure is low","the standby reservoir is empty","the standby system has failed","normal standby operation"],ans:0},
+{q:"Hydraulic system A and B reservoirs are pressurized by the __________.",choices:["bleed air system","electric pumps","engine-driven pumps","standby system"],ans:0},
+{q:"The Standby Hydraulic System LOW QUANTITY light is always armed and will illuminate:",choices:["When the standby reservoir is approximately half empty","When the reservoir is completely empty","During system test only","When pressure drops below 1,000 psi"],ans:0},
+{q:"An engine driven hydraulic pump supplies approximately _____ times the fluid volume of an electric motor driven pump.",choices:["6","3","4","8"],ans:0},
+{q:"If pushback is required without the use of a nose gear steering lockout pin:",choices:["Both system A hydraulic pumps must be selected OFF","System A must be pressurized","Both electric pumps ON","No special action required"],ans:0},
+{q:"The ELEC HYD PUMP OVERHEAT light illuminates if, either the fluid used to cool the pump has overheated, or __________.",choices:["the pump itself has overheated","the reservoir is empty","the pump has failed","fluid pressure is too high"],ans:0},
+{q:"__________ of the hydraulic fluid may occur at higher altitudes if the system is not properly pressurized.",choices:["Foaming","Freezing","Vaporization","Contamination"],ans:0},
+{q:"Loss of Hydraulic system A will result in __________.",choices:["manual gear extension","loss of all flight controls","loss of trailing edge flaps","automatic standby system activation"],ans:0},
+{q:"Which of the following is considered a normal hydraulic indication?",choices:["Pressure 3,200 psi","Pressure 2,000 psi","Pressure 4,000 psi","LOW PRESSURE light illuminated"],ans:0},
+{q:"Before applying electrical power to the aircraft, ensure that:",choices:["The ELEC HYD PUMP switches are OFF","System A is pressurized","The reservoirs are full","All pumps are ON"],ans:0},
+{q:"Which system does NOT use hydraulic power?",choices:["overwing exit doors","thrust reversers","nose wheel steering","landing gear"],ans:0},
+{q:"For the Standby Hydraulic System to operate automatically, which of the following conditions must be met:",choices:["Wheel speed greater than 60 knots","Airborne only","Gear lever in UP","Both engine pumps failed"],ans:0},
+{q:"Fluid flow to the engine-driven pump is also shut off when:",choices:["An engine fire switch is pulled","The engine is shut down","Hydraulic pressure exceeds limits","The LOW PRESSURE light illuminates"],ans:0},
+{q:"The landing gear transfer unit operates when airborne, the No. 1 engine RPM drops below a limit value, the landing gear lever is in the UP position, and __________ (second occurrence).",choices:["either main landing gear is not up and locked","the gear door is open","system A pressure is low","the gear lever is jammed"],ans:0},
+{q:"The purpose of the landing gear transfer unit is to raise the landing gear at the normal rate when ______________.",choices:["system A engine-driven pump pressure is low","system B fails","electric pumps are off","both engines are failed"],ans:0},
+{q:"Manual operation of the standby hydraulic system is achieved by positioning __________ to __________",choices:["either FLT CONTROL switch; STBY RUD","the STBY HYD switch; ON","the STBY pump switch; MANUAL","either hydraulic pump; STBY"],ans:0},
+{q:"The Standby Hydraulic System LOW QUANTITY light will illuminate when the standby reservoir is approximately __________.",choices:["half empty","one quarter empty","fully empty","one third empty"],ans:0},
+],
+"Landing Gear":[
+{q:"An amber illuminated ANTISKID INOP light indicates __________.",choices:["a system fault is detected","antiskid is armed","antiskid is in test mode","normal antiskid operation"],ans:0},
+{q:"An amber illuminated AUTO BRAKE DISARM light indicates __________.",choices:["a malfunction exists in automatic braking system","autobrakes have been selected","autobrakes are armed","autobrakes have operated normally"],ans:0},
+{q:"The parking brake can be set with __________.",choices:["A or B hydraulic system","System A only","System B only","Standby hydraulic only"],ans:0},
+{q:"The aircraft state is sensed by logic signals from the air/ground system. ______ sensors are used.",choices:["6","4","8","2"],ans:0},
+{q:"After retraction, the nose gear is held in place by:",choices:["an overcenter lock","a mechanical uplock","hydraulic pressure","an electric solenoid"],ans:0},
+{q:"After retraction, the main gear are held in place by:",choices:["a mechanical uplock","an overcenter lock","hydraulic pressure","an electric solenoid"],ans:0},
+{q:"The Landing Gear Transfer Unit is enabled:",choices:["in the air","on the ground only","when system A fails","when gear lever is in DOWN"],ans:0},
+{q:"When rotated, the nose wheel steering wheel turns the nose wheel up to ______ in either direction.",choices:["78°","60°","90°","45°"],ans:0},
+{q:"With the AUTO BRAKE Select Switch in RTO, maximum brake pressure is automatically applied when the thrust levers are retarded to idle at or above ____ knots.",choices:["90","80","70","60"],ans:0},
+{q:"When autobrakes are selected, __________________ illumination may indicate that there is a malfunction in the automatic braking system.",choices:["AUTO BRAKE DISARM","AUTO BRAKE SELECT","ANTISKID INOP","BRAKE FAIL"],ans:0},
+{q:"With ______, anti-skid is provided for each main wheel pair only.",choices:["Alternate brakes","Normal brakes","Both normal and alternate","Standby brakes"],ans:0},
+{q:"Antiskid is available with:",choices:["Both normal and alternate brakes","Normal brakes only","Alternate brakes only","Neither"],ans:0},
+{q:"If the LANDING GEAR lever cannot be moved UP after takeoff, it may be due to one of the following reasons: Failure of the air/ground system; or, ___________",choices:["Failure of the landing gear lever lock solenoid","Hydraulic system A failure","Gear door jam","Weight on wheels sensor failure"],ans:0},
+{q:"Primary steering control is through the ___________.",choices:["Nose Wheel Steering Wheel","Rudder pedals","Tiller only","FMC command"],ans:0},
+{q:"_______________ extend(s) the gear.",choices:["All are correct. Gravity, Hydraulic pressure, Air loads","Gravity only","Hydraulic pressure only","Air loads only"],ans:0},
+{q:"In normal operations, the nose wheel steering system is powered __________.",choices:["By hydraulic system A","By hydraulic system B","By the standby system","By both A and B"],ans:0},
+{q:"Inability to move the gear lever UP after takeoff may be due to:",choices:["Failure of the air / ground system","Hydraulic failure","Gear door jam","Weight on wheels sensor"],ans:0},
+{q:"Landing gear retraction and extension, as well as nose wheel steering, receives power from ______________.",choices:["Hydraulic System A","Hydraulic System B","Both A and B","Standby Hydraulic"],ans:0},
+{q:"Should the _______ engine fail on takeoff, the _________ will use hydraulic system B to supply the fluid volume required to ensure retraction of the gear at the normal rate when the lever is moved UP and either main landing gear is not up and locked.",choices:["left; landing gear transfer unit","right; PTU","left; PTU","right; landing gear transfer unit"],ans:0},
+],
+"Warning Systems":[
+{q:"A dim blue valve light indicates:",choices:["A valve in the required configuration","A valve failure","A valve in transit","An advisory condition"],ans:0},
+{q:"An RA symbol is represented by:",choices:["A filled red square","A filled white diamond","An open red circle","A filled green triangle"],ans:0},
+{q:"Configuration: Flaps 15, gear UP, both engines operating, thrust levers idle. Altitude 700 ft RA. The gear warning horn:",choices:["Cannot be silenced with the landing gear warning HORN CUTOUT switch","Can be silenced with the HORN CUTOUT switch","Will silence automatically after 5 seconds","Will not sound in this configuration"],ans:0},
+{q:"__________________ lights indicate conditions that require the immediate attention of the flight crew.",choices:["Red warning","Amber caution","Blue advisory","White status"],ans:0},
+{q:"The weather radar automatically begins scanning for windshear during takeoff, __________________________.",choices:["below 1,200 feet RA","below 800 feet RA","at gear retraction","above 10,000 feet"],ans:0},
+{q:"A filled white diamond (Proximate Traffic) indicates traffic that is within ______ ft above to ______ ft below the altitude of the aircraft.",choices:["1,200 / 1,200","500 / 500","1,000 / 1,000","2,000 / 2,000"],ans:0},
+{q:"As the throttles are advanced, the Takeoff Configuration Warning Light illuminates red, this indicates ______________.",choices:["the airplane is not configured correctly for takeoff","thrust is above limits","trim is out of range","parking brake is set"],ans:0},
+{q:"Predictive Windshear Alerts are provided only for areas:",choices:["containing some level of moisture or particulate matter","with confirmed wind speed above 30 knots","below 500 feet RA only","in IMC conditions"],ans:0},
+{q:"The MAX has a cartridge assembly (Tail Skid) to protect against a tail strike. When the warning decal is ______, the cartridge must be replaced.",choices:["all red","all green","partially red","cracked"],ans:0},
+{q:"At low altitude and low airspeed with the landing gear not down, you would expect the following GPWS warning:",choices:["TOO LOW, GEAR","PULL UP","TERRAIN TERRAIN","GLIDESLOPE"],ans:0},
+{q:"What indicates the On-Ground Overrun warning (alerting the crew when the aircraft is on the ground)?",choices:["Aural 'caution runway overrun'","A red light on the glareshield","GPWS visual alert","Master Caution with OVERSPD annunciation"],ans:0},
+{q:"With reference to the TCAS, an arrow will be displayed if an intruder is climbing or descending at a vertical speed greater than:",choices:["500 ft/min","1,000 ft/min","300 ft/min","200 ft/min"],ans:0},
+{q:"The bank capability when flying level at 10,000 feet, at the minimum maneuver speed is:",choices:["40°","30°","25°","45°"],ans:0},
+{q:"The ground proximity warning system incorporates two types of alerts. These are ________________ based and ____________ based.",choices:["Radio Altitude; Look-Ahead Terrain","Barometric Altitude; GPS","TCAS; Terrain","Radar; IRS"],ans:0},
+],
+};;
+
+const cats=Object.keys(ALL);
+let state={qs:[],idx:0,answered:false,rights:0,wrongs:0};
+
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5)}
+function mixChoices(q){
+  let cs=q.choices.slice(),correct=cs[q.ans];
+  cs=shuffle(cs);
+  return{q:q.q,choices:cs,ans:cs.indexOf(correct)};
+}
+function loadCat(){
+  let v=document.getElementById("catSel").value;
+  let lim=parseInt(document.getElementById("limitSel").value)||0;
+  let pool=v==="__all__"
+    ?cats.reduce((a,c)=>a.concat(ALL[c].map(q=>({...q,_cat:c}))),[])
+    :ALL[v].map(q=>({...q,_cat:v}));
+  let shuffled=shuffle(pool);
+  if(lim>0) shuffled=shuffled.slice(0,lim);
+  state.qs=shuffled.map(mixChoices);
+  state.idx=0;state.answered=false;state.rights=0;state.wrongs=0;
+  document.getElementById("rights").textContent="0";
+  document.getElementById("wrongs").textContent="0";
+  render();
+}
+function render(){
+  let area=document.getElementById("qarea");
+  let q=state.qs[state.idx];
+  if(!q){area.innerHTML=renderSummary();document.getElementById("prog").textContent="";return;}
+  document.getElementById("prog").textContent=`ข้อ ${state.idx+1} / ${state.qs.length}`;
+  area.innerHTML=`<div class="q-card">
+    <div class="q-cat">${q._cat||""}</div>
+    <div class="q-num">Question ${state.idx+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="choices" id="choices">
+      ${q.choices.map((c,i)=>`<button class="choice-btn" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${c}</button>`).join("")}
+    </div>
+    <div id="explain" style="display:none"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-next" onclick="nextQ()" style="display:none" id="btnNext">ข้อถัดไป →</button>
+    <button class="btn-shuffle" onclick="loadCat()">⟳ สุ่มใหม่</button>
+  </div>`;
+}
+function pick(i){
+  if(state.answered)return;
+  state.answered=true;
+  let q=state.qs[state.idx];
+  let btns=document.querySelectorAll(".choice-btn");
+  btns.forEach(b=>b.disabled=true);
+  let ex=document.getElementById("explain");
+  if(i===q.ans){
+    btns[i].classList.add("correct");
+    state.rights++;
+    document.getElementById("rights").textContent=state.rights;
+    ex.innerHTML=`<div class="explain ok">✓ ถูกต้อง</div>`;
+  } else {
+    btns[i].classList.add("wrong");
+    btns[q.ans].classList.add("correct");
+    state.wrongs++;
+    document.getElementById("wrongs").textContent=state.wrongs;
+    ex.innerHTML=`<div class="explain fail">✗ คำตอบที่ถูก: <strong>${String.fromCharCode(65+q.ans)}. ${q.choices[q.ans]}</strong></div>`;
+  }
+  ex.style.display="block";
+  document.getElementById("btnNext").style.display="inline-block";
+}
+function nextQ(){state.idx++;state.answered=false;render();}
+function renderSummary(){
+  let total=state.rights+state.wrongs;
+  let pct=total>0?Math.round(state.rights/total*100):0;
+  return `<div class="summary">
+    <div class="big-score">${pct}%</div>
+    <h2>จบแล้ว!</h2>
+    <p>ถูก ${state.rights} &nbsp;|&nbsp; ผิด ${state.wrongs} &nbsp;|&nbsp; รวม ${total} ข้อ</p>
+    <button class="btn-restart" onclick="loadCat()">⟳ ทำใหม่อีกครั้ง</button>
+  </div>`;
+}
+
+// Init
+let sel=document.getElementById("catSel");
+[{v:"__all__",t:"— ทุก category (สุ่มรวม) —"},...cats.map(c=>({v:c,t:c}))].forEach(o=>{
+  let el=document.createElement("option");el.value=o.v;el.text=o.t;sel.appendChild(el);
+});
+loadCat();
+</script>
+</body>
+</html>
