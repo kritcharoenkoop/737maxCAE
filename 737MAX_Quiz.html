@@ -93,6 +93,7 @@ const ALL = {
 {q:"What causes a wing-body overheat condition?",choices:["a bleed duct leak","a pack trip-off","an outflow valve failure","low bleed pressure"],ans:0},
 {q:"The _______ light by the EQUIP COOLING switch illuminates for a failure of the associated fan and resulting low air flow.",choices:["OFF","FAULT","INOP","LOW FLOW"],ans:0},
 {q:"A bleed air duct leak is indicated when either __________ light illuminates.",choices:["WING BODY OVERHEAT","BLEED","PACK","CONFIG"],ans:0},
+{q:"What is used to activate the Ram air door?",choices:["Electrical actuator","Hydraulic actuator","Manual cable","Bleed air pressure"],ans:0},
 ],
 "Aircraft General":[
 {q:"The flight crew oxygen system uses pressure-breathing masks. Pressure breathing occurs above __________ feet.",choices:["27,000","25,000","30,000","22,000"],ans:0},
@@ -102,7 +103,7 @@ const ALL = {
 {q:"The flight deck chime and illumination of the __________________ light alerts the crew that the Emergency Access code has been entered.",choices:["AUTO UNLK","DOOR","LOCK FAIL","ENTRY"],ans:0},
 {q:"The lower cargo compartments:",choices:["Are pressurized","Are unpressurized","Are partially pressurized","Are temperature controlled only"],ans:0},
 {q:"The maximum runway slope is +/- __________ %.",choices:["2","3","1","5"],ans:0},
-{q:"Once passenger oxygen is activated, oxygen flows for approximately ______ minutes and cannot be shutoff.",choices:["12","15","20","22"],ans:0},
+{q:"Once passenger oxygen is activated, oxygen flows for approximately ______ minutes and cannot be shutoff.",choices:["22","12","15","20"],ans:0},
 {q:"The minimum width of pavement for a 180° turn is ______ feet.",choices:["80","100","60","120"],ans:0},
 {q:"Where is the panel that shows the quantity of water in the potable water tank?",choices:["Aft flight attendant station","Forward overhead panel","Forward flight attendant station","Main equipment center"],ans:0},
 {q:"How is the flow of oxygen initiated to the passenger masks?",choices:["By pulling any mask in the unit down","By pressing the O2 overhead switch","Automatically at cabin altitude 14,000 ft","By crew selector switch"],ans:0},
@@ -129,6 +130,7 @@ const ALL = {
 {q:"Engine Anti-Ice switches control the flow of bleed air to:",choices:["The engine cowls","The wing slats","Both cowls and slats","The engine inlet and nacelle"],ans:0},
 {q:"During takeoff, if the WING ANTI-ICE switch is left on, what will happen at liftoff?",choices:["The WING ANTI-ICE switch trips OFF","It stays ON normally","A warning horn sounds","Bleed air is reduced"],ans:0},
 {q:"Where may the engine anti-ice be operated?",choices:["On the ground or in flight","In flight only","On the ground only","Only when icing is detected"],ans:0},
+{q:"When Engine Anti-Ice is ON, the TAI indication on the Engine (N1) display is ______ color. It becomes ______ when the valve does not reach desired position.",choices:["green; amber","amber; green","blue; amber","green; red"],ans:0},
 ],
 "Autoflight":[
 {q:"If windshear is encountered during a Flight Director takeoff or go-around, the Flight Director pitch command bar provides commands to maintain the target speed until vertical speed decreases to approximately ______ fpm.",choices:["600","1,000","800","500"],ans:0},
@@ -160,6 +162,8 @@ const ALL = {
 {q:"Illumination of both F/D MA lights indicates:",choices:["Independent Flight Director operation","Both autopilots are engaged","Master FCC failure","Normal dual FD operation"],ans:0},
 {q:"Armed Modes are shown at the bottom of the flight mode annunciation boxes in __________.",choices:["smaller white letters","large green letters","amber letters","blue letters"],ans:0},
 {q:"The two flight control computers are identified as ____ and ______.",choices:["A; B","1; 2","L; R","M; S"],ans:0},
+{q:"At ______ knots during takeoff, the Autothrottle mode changes to THR HOLD, and there is no movement of the thrust levers.",choices:["84","60","80","70"],ans:0},
+{q:"ALT ACQ mode engages when selecting __________.",choices:["LVL CHG","ALT HOLD","VNAV","V/S"],ans:0},
 ],
 "Communications":[
 {q:"The _____________ system is an addressable digital data link system which permits exchange of data and messages between an airplane and a ground-based operation center utilizing an onboard VHF communication system.",choices:["BROADBAND","ACARS","SELCAL","VHF DATA"],ans:0},
@@ -202,6 +206,7 @@ const ALL = {
 {q:"DC power comes from the __________________ and either a single battery or dual batteries.",choices:["Transformer Rectifiers","Static Inverter","Battery Charger","APU generator"],ans:0},
 {q:"When fully charged, the aircraft equipped with a single battery has the capacity to provide standby power for ______ minutes.",choices:["30","60","45","20"],ans:0},
 {q:"Illumination of a __________ light indicates the associated generator has been disconnected through the use of the generator drive DISCONNECT switch.",choices:["GEN OFF BUS","DRIVE","TRANSFER BUS OFF","ELEC"],ans:0},
+{q:"When both generators are lost, the standby system powers which buses?",choices:["AC Standby Bus, DC Standby Bus, and Battery Bus","AC Bus 1 and DC Bus 1 only","All AC and DC buses","Only the Battery Bus"],ans:0},
 ],
 "Engines & APU":[
 {q:"During a normal shutdown, the APU automatically shuts down _____ minute(s) after positioning the APU switch OFF.",choices:["1","2","3","5"],ans:0},
@@ -235,6 +240,7 @@ const ALL = {
 {q:"The _________ consists of the Fan, Low-pressure Compressor and Low-pressure Turbine.",choices:["N1 Rotor","N2 Rotor","High-pressure spool","Fan assembly"],ans:0},
 {q:"The APU door light illuminated indicates:",choices:["APU door is not in the commanded position","APU has failed","APU is starting","Normal APU operation"],ans:0},
 {q:"APU speed is automatically controlled by:",choices:["the ECU through the electronic fuel control","the EEC","the IASC","the flight crew via the overhead panel"],ans:0},
+{q:"In flight, thrust reverser deployment is inhibited by __________ protection. When reverser is deployed in flight, it is operated by __________.",choices:["Auto stow; hydraulic","Auto lock; electric","Ground spoiler; hydraulic","Auto stow; electric"],ans:0},
 ],
 "Fire Protection":[
 {q:"The override button for the fire switch is _______.",choices:["manually pushed","automatically released","electrically operated","pulled"],ans:0},
@@ -261,6 +267,7 @@ const ALL = {
 {q:"For an engine overheat:",choices:["Close the affected thrust lever","Pull the fire switch immediately","Discharge the extinguisher","Declare emergency"],ans:0},
 {q:"The extinguisher nozzle tip may be inspected to see whether a discharge has occurred. __________ indicates the extinguisher has discharged.",choices:["An aluminum color","A red color","A yellow color","A black color"],ans:0},
 {q:"When an APU fire occurs:",choices:["The extinguisher will automatically discharge","Crew must manually discharge","APU shuts down only","Both bottles discharge simultaneously"],ans:0},
+{q:"Following a WHEEL WELL FIRE, to help extinguish the fire, the crew should __________.",choices:["Lower/extend the landing gear","Retract the landing gear","Apply wheel well fire extinguisher","Declare emergency only"],ans:0},
 ],
 "Flight Controls":[
 {q:"When the FLAP lever is moved to the Flaps 1,2,5,10,15 or 25 position:",choices:["The slats extend to the extend position","The trailing edge flaps extend first","Both flaps and slats extend simultaneously","Only trailing edge flaps extend"],ans:0},
@@ -291,6 +298,7 @@ const ALL = {
 {q:"The elevators are connected to each other by:",choices:["A torque tube","A push-pull rod","Cables","Individual hydraulic actuators"],ans:0},
 {q:"Concerning the Stabilizer Trim Inoperative condition:",choices:["Both main electric and autopilot stabilizer trim are inoperative","Only autopilot trim is inoperative","Only manual trim is inoperative","The stabilizer jams in last position"],ans:0},
 {q:"Any ______ trim applied when the autopilot is engaged can result in an out of trim condition and an abrupt _______ movement when the autopilot is disconnected.",choices:["aileron; rolling","elevator; pitching","rudder; yawing","stabilizer; pitching"],ans:0},
+{q:"The F/O's control wheel is connected to the __________ via the wheel position sensor.",choices:["Spoiler Control Electronics Unit","Aileron PCU","Elevator PCU","Flight Control Computer"],ans:0},
 ],
 "Flight Instruments":[
 {q:"DISPLAYS CONTROL PANEL on one PFD indicates:",choices:["The corresponding side EFIS panel has failed","A PFD has failed","Display brightness failure","Normal crosscheck condition"],ans:0},
@@ -402,6 +410,7 @@ const ALL = {
 {q:"The purpose of the landing gear transfer unit is to raise the landing gear at the normal rate when ______________.",choices:["system A engine-driven pump pressure is low","system B fails","electric pumps are off","both engines are failed"],ans:0},
 {q:"Manual operation of the standby hydraulic system is achieved by positioning __________ to __________",choices:["either FLT CONTROL switch; STBY RUD","the STBY HYD switch; ON","the STBY pump switch; MANUAL","either hydraulic pump; STBY"],ans:0},
 {q:"The Standby Hydraulic System LOW QUANTITY light will illuminate when the standby reservoir is approximately __________.",choices:["half empty","one quarter empty","fully empty","one third empty"],ans:0},
+{q:"The Standby Hydraulic System activates automatically when: loss of Hyd A and B, flaps __________, airborne or wheel speed above ______ knots, and FLT CONTROL switches are ON for A and B.",choices:["extended; 60","retracted; 60","extended; 80","retracted; 80"],ans:0},
 ],
 "Landing Gear":[
 {q:"An amber illuminated ANTISKID INOP light indicates __________.",choices:["a system fault is detected","antiskid is armed","antiskid is in test mode","normal antiskid operation"],ans:0},
@@ -423,6 +432,7 @@ const ALL = {
 {q:"Inability to move the gear lever UP after takeoff may be due to:",choices:["Failure of the air / ground system","Hydraulic failure","Gear door jam","Weight on wheels sensor"],ans:0},
 {q:"Landing gear retraction and extension, as well as nose wheel steering, receives power from ______________.",choices:["Hydraulic System A","Hydraulic System B","Both A and B","Standby Hydraulic"],ans:0},
 {q:"Should the _______ engine fail on takeoff, the _________ will use hydraulic system B to supply the fluid volume required to ensure retraction of the gear at the normal rate when the lever is moved UP and either main landing gear is not up and locked.",choices:["left; landing gear transfer unit","right; PTU","left; PTU","right; landing gear transfer unit"],ans:0},
+{q:"Normal antiskid provides __________ antiskid control. Alternate antiskid provides __________ antiskid control.",choices:["individual wheel; pair wheel","pair wheel; individual wheel","individual wheel; individual wheel","pair wheel; pair wheel"],ans:0},
 ],
 "Warning Systems":[
 {q:"A dim blue valve light indicates:",choices:["A valve in the required configuration","A valve failure","A valve in transit","An advisory condition"],ans:0},
